@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Om Photography Hub</title>
+<style>
+  :root{
+    --black:       #0E0D0C;
+    --shadow:       #1A1817;
+    --bone:        #EDE7DA;
+    --bone-dim:    #B9B2A2;
+    --brass:       #8A7456;
+    --orange:      #D4622B;
+    --orange-dim:  #8C4520;
+    --hairline:    rgba(237,231,218,0.14);
+  }
+
+  @font-face{
+    font-family:'fallback-serif';
+    src: local('Georgia');
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--black);
+    color: var(--bone);
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ============ TYPE SYSTEM ============ */
+  .display{
+    font-family: 'Bodoni MT', 'Didot', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+  }
+  .mono{
+    font-family: 'Courier New', ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ============ SCROLLBAR ============ */
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-track{ background:var(--black); }
+  ::-webkit-scrollbar-thumb{ background:var(--brass); }
+
+  /* ============ NOISE / GRAIN OVERLAY ============ */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ NAVIGATION ============ */
+  nav{
+    position: fixed; top:0; left:0; right:0; z-index: 500;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 48px;
+    background: linear-gradient(to bottom, rgba(14,13,12,0.92), rgba(14,13,12,0));
+    transition: padding 0.4s ease, background 0.4s ease;
+  }
+  nav.scrolled{
+    padding: 14px 48px;
+    background: rgba(14,13,12,0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-size: 20px; letter-spacing: 0.04em;
+    color: var(--bone);
+    cursor:pointer;
+  }
+  .logo-aperture{
+    width:22px; height:22px; flex-shrink:0;
+  }
+  .logo span{ color: var(--orange); }
+
+  .nav-links{
+    display:flex; gap: 42px; list-style:none;
+  }
+  .nav-links li a{
+    color: var(--bone-dim);
+    text-decoration:none;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    position:relative;
+    padding-bottom: 6px;
+    transition: color 0.3s ease;
+  }
+  .nav-links li a::after{
+    content:''; position:absolute; left:0; bottom:0;
+    width:0; height:1px; background: var(--orange);
+    transition: width 0.35s ease;
+  }
+  .nav-links li a:hover{ color: var(--bone); }
+  .nav-links li a:hover::after{ width:100%; }
+
+  .nav-cta{
+    border:1px solid var(--brass);
+    color: var(--bone);
+    padding: 9px 20px;
+    font-size:11.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    text-decoration:none;
+    transition: all 0.35s ease;
+  }
+  .nav-cta:hover{ background: var(--orange); border-color: var(--orange); color:var(--black); }
+
+  .nav-toggle{ display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:600; }
+  .nav-toggle span{ width:26px; height:1px; background:var(--bone); display:block; }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;
+    height:100vh; min-height: 720px;
+    display:flex; align-items:center;
+    overflow:hidden;
+    border-bottom: 1px solid var(--hairline);
+  }
+  #camera-canvas{
+    position:absolute; inset:0; z-index:1;
+  }
+  .hero-vignette{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(14,13,12,0.55) 78%, rgba(14,13,12,0.95) 100%);
+  }
+  .hero-content{
+    position:relative; z-index:3;
+    width:100%;
+    padding: 0 48px;
+    display:flex; flex-direction:column;
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-size:12px; color:var(--orange); margin-bottom:22px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .hero-eyebrow .line{ width:48px; height:1px; background:var(--orange); }
+
+  .hero-title{
+    font-size: clamp(56px, 11vw, 148px);
+    color: var(--bone);
+    max-width: 1100px;
+  }
+  .hero-title .outline{
+    -webkit-text-stroke: 1.5px var(--bone);
+    color: transparent;
+  }
+
+  .hero-sub{
+    margin-top: 28px;
+    max-width: 480px;
+    font-size: 15.5px;
+    line-height:1.7;
+    color: var(--bone-dim);
+  }
+
+  .hero-meta{
+    position:absolute; bottom:38px; left:48px; right:48px; z-index:3;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    pointer-events:none;
+  }
+  .exif{
+    display:flex; gap:28px;
+    font-size:11px; color: var(--bone-dim);
+  }
+  .exif b{ color:var(--bone); font-weight:500; }
+
+  .scroll-cue{
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:10.5px; color:var(--bone-dim);
+  }
+  .scroll-cue .stick{
+    width:1px; height:42px; background: linear-gradient(to bottom, var(--orange), transparent);
+    animation: pulseDown 2s ease-in-out infinite;
+  }
+  @keyframes pulseDown{
+    0%,100%{ opacity:0.3; } 50%{ opacity:1; }
+  }
+
+  .hero-drag-hint{
+    position:absolute; top:50%; right:64px; z-index:3;
+    transform: translateY(-50%);
+    font-size:10.5px; color:var(--bone-dim);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    pointer-events:none;
+    opacity:0.75;
+  }
+  .drag-circle{
+    width:54px; height:54px; border-radius:50%;
+    border:1px solid var(--hairline);
+    display:flex; align-items:center; justify-content:center;
+    animation: rotateHint 6s linear infinite;
+  }
+  @keyframes rotateHint{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  /* ============ SECTION SHELL ============ */
+  section{ position:relative; padding: 130px 48px; }
+  .section-inner{ max-width: 1280px; margin: 0 auto; }
+
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom: 70px; gap:40px;
+    border-bottom:1px solid var(--hairline);
+    padding-bottom: 28px;
+  }
+  .section-tag{
+    font-size:11.5px; color:var(--orange); margin-bottom:18px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-tag .line{ width:30px; height:1px; background:var(--orange); }
+  .section-title{
+    font-size: clamp(34px, 5vw, 56px);
+    color:var(--bone);
+  }
+  .section-note{
+    max-width:280px; font-size:13px; color:var(--bone-dim); line-height:1.7;
+    text-align:right;
+  }
+
+  /* ============ ABOUT ============ */
+  .about{ background: var(--shadow); }
+  .about-grid{
+    display:grid; grid-template-columns: 0.9fr 1.1fr; gap:80px; align-items:center;
+  }
+  .about-portrait{
+    position:relative; aspect-ratio: 4/5; overflow:hidden;
+    border:1px solid var(--hairline);
+  }
+  .about-portrait img{ width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(15%) contrast(1.05); }
+  .about-portrait .frame-corner{
+    position:absolute; width:22px; height:22px; border-color:var(--orange);
+  }
+  .about-portrait .fc-tl{ top:14px; left:14px; border-top:2px solid; border-left:2px solid; }
+  .about-portrait .fc-br{ bottom:14px; right:14px; border-bottom:2px solid; border-right:2px solid; }
+
+  .about-copy p{
+    font-size:16.5px; line-height:1.85; color:var(--bone-dim); margin-bottom:24px;
+  }
+  .about-copy p strong{ color:var(--bone); font-weight:500; }
+
+  .about-stats{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:30px;
+    margin-top:46px; padding-top:36px; border-top:1px solid var(--hairline);
+  }
+  .stat-num{ font-size:38px; color:var(--orange); }
+  .stat-label{ font-size:11px; color:var(--bone-dim); margin-top:6px; letter-spacing:0.1em; text-transform:uppercase; }
+
+  /* ============ TEAM ============ */
+  .team-grid{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+    background: var(--hairline);
+  }
+  .team-card{
+    background: var(--black);
+    padding: 0;
+    position:relative;
+    overflow:hidden;
+    aspect-ratio: 3/4;
+  }
+  .team-card img{
+    width:100%; height:100%; object-fit:cover;
+    filter: grayscale(70%) brightness(0.75);
+    transition: filter 0.5s ease, transform 0.6s ease;
+  }
+  .team-card:hover img{ filter:grayscale(0%) brightness(0.95); transform:scale(1.05); }
+  .team-overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end;
+    padding:24px; background: linear-gradient(to top, rgba(14,13,12,0.92) 10%, transparent 60%);
+  }
+  .team-name{ font-size:22px; color:var(--bone); }
+  .team-role{ font-size:11px; color:var(--orange); margin-top:6px; letter-spacing:0.1em; text-transform:uppercase; }
+  .team-fstop{
+    position:absolute; top:18px; right:18px;
+    font-size:11px; color:var(--bone-dim);
+    font-family:'Courier New', monospace;
+  }
+
+  /* ============ GALLERY ============ */
+  .gallery{ background: var(--shadow); }
+  .gallery-filter{
+    display:flex; gap:10px; margin-bottom:50px; flex-wrap:wrap;
+  }
+  .filter-btn{
+    background:transparent; border:1px solid var(--hairline); color:var(--bone-dim);
+    padding:9px 20px; font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    cursor:pointer; transition: all 0.3s ease;
+    font-family: inherit;
+  }
+  .filter-btn:hover{ border-color:var(--orange); color:var(--bone); }
+  .filter-btn.active{ background:var(--orange); border-color:var(--orange); color:var(--black); }
+
+  .gallery-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:18px;
+  }
+  .gallery-item{
+    position:relative; overflow:hidden; cursor:pointer;
+    border:1px solid var(--hairline);
+  }
+  .gallery-item:nth-child(1){ grid-column: span 2; grid-row: span 2; }
+  .gallery-item:nth-child(4){ grid-row: span 2; }
+  .gallery-item img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition: transform 0.7s cubic-bezier(0.22,1,0.36,1), filter 0.5s ease;
+    aspect-ratio: 1/1;
+  }
+  .gallery-item:nth-child(1) img, .gallery-item:nth-child(4) img{ aspect-ratio: auto; height:100%; }
+  .gallery-item:hover img{ transform:scale(1.08); }
+  .gallery-caption{
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end;
+    padding:22px; background: linear-gradient(to top, rgba(14,13,12,0.85), transparent 55%);
+    opacity:0; transition: opacity 0.4s ease;
+  }
+  .gallery-item:hover .gallery-caption{ opacity:1; }
+  .gallery-caption .gc-title{ font-size:17px; color:var(--bone); }
+  .gallery-caption .gc-meta{ font-size:10.5px; color:var(--orange); margin-top:4px; letter-spacing:0.08em; }
+
+  /* ============ CONTACT ============ */
+  .contact{
+    display:grid; grid-template-columns: 1fr 1fr; gap:80px;
+  }
+  .contact-info p{ font-size:16px; line-height:1.8; color:var(--bone-dim); max-width:420px; margin-bottom:36px; }
+  .contact-detail{ margin-bottom:26px; }
+  .contact-detail .cd-label{ font-size:11px; color:var(--orange); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px; }
+  .contact-detail .cd-value{ font-size:18px; color:var(--bone); }
+  .contact-social{ display:flex; gap:22px; margin-top:38px; }
+  .contact-social a{
+    color:var(--bone-dim); text-decoration:none; font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    border-bottom:1px solid transparent; padding-bottom:4px; transition:all 0.3s ease;
+  }
+  .contact-social a:hover{ color:var(--orange); border-color:var(--orange); }
+
+  .form-group{ margin-bottom: 26px; position:relative; }
+  .form-group label{
+    display:block; font-size:11px; color:var(--bone-dim); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;
+  }
+  .form-group input, .form-group textarea{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--hairline);
+    color:var(--bone); font-size:16px; padding:10px 0; font-family:inherit;
+    transition: border-color 0.3s ease;
+  }
+  .form-group input:focus, .form-group textarea:focus{ outline:none; border-color:var(--orange); }
+  .form-group textarea{ resize:none; height:90px; }
+  .submit-btn{
+    background:var(--orange); color:var(--black); border:none;
+    padding:16px 38px; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    cursor:pointer; margin-top:10px; transition: all 0.3s ease;
+    font-family:inherit;
+  }
+  .submit-btn:hover{ background:var(--bone); }
+
+  /* ============ FOOTER ============ */
+  footer{
+    border-top:1px solid var(--hairline);
+    padding: 40px 48px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:11px; color:var(--bone-dim);
+  }
+  footer .f-back-top{ color:var(--bone-dim); text-decoration:none; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; }
+  footer .f-back-top:hover{ color:var(--orange); }
+
+  /* ============ REVEAL ANIMATIONS ============ */
+  .reveal{
+    opacity:0; transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .nav-links{ display:none; }
+    .nav-toggle{ display:flex; }
+    .nav-cta{ display:none; }
+    .about-grid{ grid-template-columns: 1fr; gap:50px; }
+    .team-grid{ grid-template-columns: repeat(2,1fr); }
+    .gallery-grid{ grid-template-columns: repeat(2,1fr); }
+    .gallery-item:nth-child(1){ grid-column: span 2; grid-row:span 1; }
+    .gallery-item:nth-child(4){ grid-row:span 1; }
+    .contact{ grid-template-columns:1fr; gap:50px; }
+    .hero-drag-hint{ display:none; }
+    .section-head{ flex-direction:column; align-items:flex-start; gap:18px; }
+    .section-note{ text-align:left; }
+  }
+  @media (max-width: 600px){
+    nav{ padding:18px 22px; }
+    section{ padding: 90px 22px; }
+    .hero-content{ padding: 0 22px; }
+    .hero-meta{ left:22px; right:22px; flex-direction:column; align-items:flex-start; gap:18px; }
+    .team-grid{ grid-template-columns: repeat(2,1fr); }
+    .gallery-grid{ grid-template-columns: 1fr; }
+    .gallery-item:nth-child(1), .gallery-item:nth-child(4){ grid-column:span 1; grid-row:span 1; }
+    footer{ flex-direction:column; gap:14px; text-align:center; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ============ NAV ============ -->
+<nav id="mainNav">
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg class="logo-aperture" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="46" stroke="#D4622B" stroke-width="3"/>
+      <g stroke="#EDE7DA" stroke-width="2.5">
+        <path d="M50 12 L62 38 L50 50 Z"/>
+        <path d="M88 50 L62 62 L50 50 Z"/>
+        <path d="M50 88 L38 62 L50 50 Z"/>
+        <path d="M12 50 L38 38 L50 50 Z"/>
+      </g>
+    </svg>
+    LENS<span>&</span>LIGHT
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a Session</a>
+  <div class="nav-toggle" id="navToggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- mobile menu -->
+<div id="mobileMenu" style="position:fixed;inset:0;background:#0E0D0C;z-index:480;display:none;flex-direction:column;align-items:center;justify-content:center;gap:36px;">
+  <a href="#home" class="mlink" style="color:#EDE7DA;font-family:'Bodoni MT',Georgia,serif;font-size:32px;text-decoration:none;">Home</a>
+  <a href="#about" class="mlink" style="color:#EDE7DA;font-family:'Bodoni MT',Georgia,serif;font-size:32px;text-decoration:none;">About</a>
+  <a href="#team" class="mlink" style="color:#EDE7DA;font-family:'Bodoni MT',Georgia,serif;font-size:32px;text-decoration:none;">Team</a>
+  <a href="#gallery" class="mlink" style="color:#EDE7DA;font-family:'Bodoni MT',Georgia,serif;font-size:32px;text-decoration:none;">Gallery</a>
+  <a href="#contact" class="mlink" style="color:#EDE7DA;font-family:'Bodoni MT',Georgia,serif;font-size:32px;text-decoration:none;">Contact</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home" style="padding:0;">
+  <canvas id="camera-canvas"></canvas>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="line"></span> Meet Thaker</div>
+    <h1 class="hero-title display">OM<br><span class="outline">PHOTOGRAPHY HUB</span></h1>
+    <p class="hero-sub">We chase light, hold our breath, and press the shutter at the exact second a moment becomes a memory.</p>
+  </div>
+
+  <div class="hero-drag-hint">
+    <div class="drag-circle">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDE7DA" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg>
+    </div>
+    DRAG TO ROTATE
+  </div>
+
+  <div class="hero-meta">
+    <div class="exif">
+      <span>ƒ/<b>2.8</b></span>
+      <span>1/<b>125</b>s</span>
+      <span>ISO <b>100</b></span>
+      <span>35<b>mm</b></span>
+    </div>
+    <div class="scroll-cue">
+      <span class="mono">SCROLL</span>
+      <div class="stick"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-portrait reveal">
+        
+        <img src="images/meet.jpg" alt="My Photo">
+        <div class="frame-corner fc-tl"></div>
+        <div class="frame-corner fc-br"></div>
+      </div>
+      <div class="about-copy reveal">
+        <div class="section-tag"><span class="line"></span> ABOUT THE STUDIO</div>
+        <h2 class="section-title display" style="margin-bottom:30px;">We see what others walk past.</h2>
+        <p>Lens & Light started in a one-room apartment with a single secondhand camera and a stubborn belief that <strong>every story deserves to be seen properly.</strong> A decade later, we're a full studio — but the obsession with getting the light right hasn't changed.</p>
+        <p>We shoot weddings, portraits, products, and the in-between moments most people don't think to capture. <strong>Replace this paragraph with your own studio story</strong> — your first camera, your turning point, what you believe great photography should do.</p>
+        <div class="about-stats">
+          <div><div class="stat-num display">12</div><div class="stat-label">Years Shooting</div></div>
+          <div><div class="stat-num display">640+</div><div class="stat-label">Projects Delivered</div></div>
+          <div><div class="stat-num display">28</div><div class="stat-label">Awards Won</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section id="team">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-tag"><span class="line"></span> THE PEOPLE BEHIND THE LENS</div>
+        <h2 class="section-title display">Our Team</h2>
+      </div>
+      <p class="section-note">Four photographers, four specialties, one obsession with light. Swap in your own team photos and bios below.</p>
+    </div>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <span class="team-fstop">ƒ/1.4</span>
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&q=80" alt="Team member — replace photo">
+      <div class="team-overlay">
+        <div class="team-name display">Maya Bennett</div>
+        <div class="team-role">Founder · Lead Photographer</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <span class="team-fstop">ƒ/2.0</span>
+      <img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=500&q=80" alt="Team member — replace photo">
+      <div class="team-overlay">
+        <div class="team-name display">Theo Hart</div>
+        <div class="team-role">Portrait & Wedding</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <span class="team-fstop">ƒ/2.8</span>
+      <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=500&q=80" alt="Team member — replace photo">
+      <div class="team-overlay">
+        <div class="team-name display">Priya Anand</div>
+        <div class="team-role">Product & Editorial</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <span class="team-fstop">ƒ/4.0</span>
+      <img src="https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=500&q=80" alt="Team member — replace photo">
+      <div class="team-overlay">
+        <div class="team-name display">Sam Okafor</div>
+        <div class="team-role">Retoucher · Post-Production</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="gallery" id="gallery">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-tag"><span class="line"></span> SELECTED WORK</div>
+        <h2 class="section-title display">Photo Gallery</h2>
+      </div>
+      <p class="section-note">A handful of frames from recent shoots. Filter by category, or replace every image with your own portfolio.</p>
+    </div>
+
+    <div class="gallery-filter reveal">
+      <button class="filter-btn active" data-filter="all">All Work</button>
+      <button class="filter-btn" data-filter="portrait">Portrait</button>
+      <button class="filter-btn" data-filter="wedding">Wedding</button>
+      <button class="filter-btn" data-filter="product">Product</button>
+      <button class="filter-btn" data-filter="street">Street</button>
+    </div>
+
+    <div class="gallery-grid reveal">
+      <div class="gallery-item" data-cat="portrait">
+        <img src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=1000&q=80" alt="Portrait photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">Golden Hour Study</div>
+          <div class="gc-meta">PORTRAIT — ƒ/1.8, 85mm</div>
+        </div>
+      </div>
+      <div class="gallery-item" data-cat="wedding">
+        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=700&q=80" alt="Wedding photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">The First Look</div>
+          <div class="gc-meta">WEDDING — ƒ/2.2, 50mm</div>
+        </div>
+      </div>
+      <div class="gallery-item" data-cat="street">
+        <img src="https://images.unsplash.com/photo-1519985176271-adb1088fa94c?w=700&q=80" alt="Street photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">Rainy Crossing</div>
+          <div class="gc-meta">STREET — ƒ/5.6, 35mm</div>
+        </div>
+      </div>
+      <div class="gallery-item" data-cat="product">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&q=80" alt="Product photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">Still Life No. 4</div>
+          <div class="gc-meta">PRODUCT — ƒ/8, 100mm</div>
+        </div>
+      </div>
+      <div class="gallery-item" data-cat="portrait">
+        <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700&q=80" alt="Portrait photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">Studio Light</div>
+          <div class="gc-meta">PORTRAIT — ƒ/2.8, 70mm</div>
+        </div>
+      </div>
+      <div class="gallery-item" data-cat="wedding">
+        <img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=700&q=80" alt="Wedding photography — replace with your work">
+        <div class="gallery-caption">
+          <div class="gc-title display">Evening Vows</div>
+          <div class="gc-meta">WEDDING — ƒ/1.8, 35mm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-tag"><span class="line"></span> GET IN TOUCH</div>
+        <h2 class="section-title display">Let's Make Something</h2>
+      </div>
+      <p class="section-note">Tell us about your project — a wedding date, a brand shoot, a portrait session. We reply within two business days.</p>
+    </div>
+
+    <div class="contact reveal">
+      <div class="contact-info">
+        <p>Based in the city, available worldwide. We take on a limited number of shoots each month to keep every frame intentional.</p>
+        <div class="contact-detail">
+          <div class="cd-label">Email</div>
+          <div class="cd-value">hello@lensandlight.studio</div>
+        </div>
+        <div class="contact-detail">
+          <div class="cd-label">Phone</div>
+          <div class="cd-value">+1 (555) 014‑2287</div>
+        </div>
+        <div class="contact-detail">
+          <div class="cd-label">Studio</div>
+          <div class="cd-value">142 Harbor Street, Suite 4B</div>
+        </div>
+        <div class="contact-social">
+          <a href="#">Instagram</a>
+          <a href="#">Behance</a>
+          <a href="#">Pinterest</a>
+        </div>
+      </div>
+
+      <form onsubmit="event.preventDefault(); alert('Replace this with your form handler (e.g. Formspree, Netlify Forms, or your backend).');">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" required placeholder="Jane Doe">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" required placeholder="jane@email.com">
+        </div>
+        <div class="form-group">
+          <label>What are you planning?</label>
+          <input type="text" placeholder="Wedding / Portrait / Product / Other">
+        </div>
+        <div class="form-group">
+          <label>Tell us more</label>
+          <textarea placeholder="Date, location, vision for the shoot..."></textarea>
+        </div>
+        <button class="submit-btn" type="submit">Send Inquiry</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 LENS & LIGHT STUDIO. ALL RIGHTS RESERVED.</div>
+  <a class="f-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">BACK TO TOP ↑</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===================== NAV BEHAVIOR ===================== */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+const navToggle = document.getElementById('navToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+navToggle.addEventListener('click', () => {
+  const open = mobileMenu.style.display === 'flex';
+  mobileMenu.style.display = open ? 'none' : 'flex';
+});
+document.querySelectorAll('.mlink').forEach(l => l.addEventListener('click', () => mobileMenu.style.display='none'));
+
+/* ===================== SCROLL REVEALS ===================== */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => io.observe(el));
+
+/* ===================== GALLERY FILTER ===================== */
+const filterBtns = document.querySelectorAll('.filter-btn');
+const galleryItems = document.querySelectorAll('.gallery-item');
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    galleryItems.forEach(item => {
+      const show = f === 'all' || item.dataset.cat === f;
+      item.style.display = show ? '' : 'none';
+    });
+  });
+});
+
+/* ===================== 3D CAMERA SCENE (Three.js) ===================== */
+(function(){
+  const canvas = document.getElementById('camera-canvas');
+  const heroEl = document.querySelector('.hero');
+  let width = heroEl.clientWidth, height = heroEl.clientHeight;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0E0D0C, 8, 22);
+
+  const camera = new THREE.PerspectiveCamera(38, width/height, 0.1, 100);
+  camera.position.set(0, 0.6, 7.2);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
+  renderer.setClearColor(0x000000, 0);
+
+  /* ---------- LIGHTING ---------- */
+  const keyLight = new THREE.DirectionalLight(0xfff2e0, 2.4);
+  keyLight.position.set(5, 6, 6);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xD4622B, 1.8);
+  rimLight.position.set(-6, 2, -4);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.AmbientLight(0x554433, 0.9);
+  scene.add(fillLight);
+
+  const spot = new THREE.PointLight(0xffffff, 1.2, 20);
+  spot.position.set(0, 3, 4);
+  scene.add(spot);
+
+  /* ---------- MATERIALS ---------- */
+  const bodyMat = new THREE.MeshStandardMaterial({ color:0x1c1b1a, metalness:0.65, roughness:0.35 });
+  const trimMat = new THREE.MeshStandardMaterial({ color:0x8A7456, metalness:0.85, roughness:0.25 });
+  const blackMat = new THREE.MeshStandardMaterial({ color:0x0a0a0a, metalness:0.4, roughness:0.6 });
+  const glassMat = new THREE.MeshStandardMaterial({ color:0x223344, metalness:0.9, roughness:0.05, envMapIntensity:1.5 });
+  const orangeMat = new THREE.MeshStandardMaterial({ color:0xD4622B, metalness:0.3, roughness:0.4, emissive:0xD4622B, emissiveIntensity:0.15 });
+  const leatherMat = new THREE.MeshStandardMaterial({ color:0x2a2522, metalness:0.1, roughness:0.85 });
+
+  /* ---------- CAMERA GROUP (the hero object) ---------- */
+  const cameraGroup = new THREE.Group();
+
+  // Main body
+  const bodyGeo = new THREE.BoxGeometry(3.0, 1.9, 1.3);
+  bodyGeo.translate(0,0,0);
+  // bevel effect via slightly rounded look using multiple boxes
+  const body = new THREE.Mesh(bodyGeo, leatherMat);
+  cameraGroup.add(body);
+
+  // Front plate (slightly darker, inset)
+  const frontPlateGeo = new THREE.BoxGeometry(3.02, 1.7, 0.15);
+  const frontPlate = new THREE.Mesh(frontPlateGeo, bodyMat);
+  frontPlate.position.set(0, 0, 0.68);
+  cameraGroup.add(frontPlate);
+
+  // Top plate (brass/trim strip)
+  const topPlateGeo = new THREE.BoxGeometry(3.04, 0.22, 1.34);
+  const topPlate = new THREE.Mesh(topPlateGeo, trimMat);
+  topPlate.position.set(0, 0.96, 0);
+  cameraGroup.add(topPlate);
+
+  // Viewfinder hump (pentaprism)
+  const prismGeo = new THREE.BoxGeometry(0.95, 0.42, 0.85);
+  const prism = new THREE.Mesh(prismGeo, bodyMat);
+  prism.position.set(0, 1.18, -0.05);
+  cameraGroup.add(prism);
+  const prismTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.85), trimMat);
+  prismTop.position.set(0, 1.41, -0.05);
+  cameraGroup.add(prismTop);
+
+  // Hot shoe
+  const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.3), blackMat);
+  shoe.position.set(0, 1.46, -0.05);
+  cameraGroup.add(shoe);
+
+  // Lens mount ring (trim)
+  const mountRing = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 48), trimMat);
+  mountRing.rotation.x = Math.PI/2;
+  mountRing.position.set(0, -0.05, 0.78);
+  cameraGroup.add(mountRing);
+
+  /* ---------- LENS GROUP (rotatable for focus animation) ---------- */
+  const lensGroup = new THREE.Group();
+  lensGroup.position.set(0, -0.05, 0.78);
+
+  const lensBarrel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 0.55, 48), bodyMat);
+  lensBarrel1.rotation.x = Math.PI/2;
+  lensBarrel1.position.z = 0.35;
+  lensGroup.add(lensBarrel1);
+
+  // Focus ring (grooved look using torus ring strip)
+  const focusRing = new THREE.Mesh(new THREE.CylinderGeometry(0.59, 0.59, 0.22, 48, 1, true), blackMat);
+  focusRing.rotation.x = Math.PI/2;
+  focusRing.position.z = 0.42;
+  lensGroup.add(focusRing);
+
+  const lensBarrel2 = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.5, 48), bodyMat);
+  lensBarrel2.rotation.x = Math.PI/2;
+  lensBarrel2.position.z = 0.85;
+  lensGroup.add(lensBarrel2);
+
+  // distance markings strip (brass)
+  const markRing = new THREE.Mesh(new THREE.TorusGeometry(0.585, 0.012, 8, 48), trimMat);
+  markRing.position.z = 0.42;
+  lensGroup.add(markRing);
+
+  const frontRim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 48), trimMat);
+  frontRim.rotation.x = Math.PI/2;
+  frontRim.position.z = 1.12;
+  lensGroup.add(frontRim);
+
+  // Glass lens element
+  const glassLens = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 48), glassMat);
+  glassLens.rotation.x = Math.PI/2;
+  glassLens.position.z = 1.14;
+  lensGroup.add(glassLens);
+
+  cameraGroup.add(lensGroup);
+
+  /* ---------- APERTURE BLADES (the signature animated element) ---------- */
+  const apertureGroup = new THREE.Group();
+  apertureGroup.position.z = 1.16;
+  const bladeCount = 8;
+  const bladeMeshes = [];
+  for(let i=0;i<bladeCount;i++){
+    const shape = new THREE.Shape();
+    shape.moveTo(0,0);
+    shape.lineTo(0.42, 0.12);
+    shape.lineTo(0.36, -0.18);
+    shape.lineTo(0,0);
+    const bladeGeo = new THREE.ShapeGeometry(shape);
+    const blade = new THREE.Mesh(bladeGeo, blackMat);
+    blade.rotation.z = (i / bladeCount) * Math.PI * 2;
+    blade.userData.baseRot = blade.rotation.z;
+    apertureGroup.add(blade);
+    bladeMeshes.push(blade);
+  }
+  lensGroup.add(apertureGroup);
+
+  // Shutter button
+  const shutterBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 24), orangeMat);
+  shutterBtn.position.set(1.15, 1.0, 0.55);
+  cameraGroup.add(shutterBtn);
+
+  // Dial (top right)
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 32), trimMat);
+  dial.position.set(0.75, 1.05, 0.1);
+  cameraGroup.add(dial);
+  const dialGrip = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 8, 32), blackMat);
+  dialGrip.position.set(0.75, 1.1, 0.1);
+  dialGrip.rotation.x = Math.PI/2;
+  cameraGroup.add(dialGrip);
+
+  // Left dial (smaller, ISO style)
+  const dial2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 32), bodyMat);
+  dial2.position.set(-1.15, 1.0, 0.1);
+  cameraGroup.add(dial2);
+
+  // Strap lugs
+  [-1.42, 1.42].forEach(x => {
+    const lug = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 16), trimMat);
+    lug.position.set(x, 0.55, 0.5);
+    cameraGroup.add(lug);
+  });
+
+  // Grip texture lines (front right)
+  for(let i=0;i<5;i++){
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.9, 0.02), blackMat);
+    line.position.set(1.28, -0.05, 0.7 - i*0.05);
+    cameraGroup.add(line);
+  }
+
+  cameraGroup.scale.set(1.05,1.05,1.05);
+  cameraGroup.rotation.y = -0.35;
+  scene.add(cameraGroup);
+
+  /* ---------- FLOATING PARTICLES (dust / bokeh ambience) ---------- */
+  const particleCount = 60;
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(particleCount*3);
+  for(let i=0;i<particleCount;i++){
+    positions[i*3] = (Math.random()-0.5)*16;
+    positions[i*3+1] = (Math.random()-0.5)*9;
+    positions[i*3+2] = (Math.random()-0.5)*10 - 2;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  const particleMat = new THREE.PointsMaterial({ color:0xD4622B, size:0.045, transparent:true, opacity:0.55 });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  /* ---------- INTERACTION: drag to orbit, scroll to dolly + animate focus/aperture ---------- */
+  let targetRotY = -0.35, targetRotX = 0.05;
+  let currentRotY = -0.35, currentRotX = 0.05;
+  let isDragging = false, lastX = 0, lastY = 0;
+
+  function onPointerDown(x,y){ isDragging = true; lastX = x; lastY = y; }
+  function onPointerMove(x,y){
+    if(!isDragging) return;
+    const dx = x - lastX, dy = y - lastY;
+    targetRotY += dx * 0.005;
+    targetRotX += dy * 0.003;
+    targetRotX = Math.max(-0.4, Math.min(0.4, targetRotX));
+    lastX = x; lastY = y;
+  }
+  function onPointerUp(){ isDragging = false; }
+
+  canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', onPointerUp);
+  canvas.addEventListener('touchstart', e => { const t=e.touches[0]; onPointerDown(t.clientX,t.clientY); }, {passive:true});
+  canvas.addEventListener('touchmove', e => { const t=e.touches[0]; onPointerMove(t.clientX,t.clientY); }, {passive:true});
+  canvas.addEventListener('touchend', onPointerUp);
+
+  // gentle auto-rotate when idle
+  let idleTimer = 0;
+
+  /* ---------- INTRO ANIMATION (camera does something on load) ---------- */
+  const clock = new THREE.Clock();
+  let introT = 0;
+  const introDuration = 2.6;
+
+  // Start camera further/zoomed and rotated, animate into resting pose (a little dolly+reveal)
+  camera.position.set(1.5, 1.8, 11);
+  cameraGroup.rotation.y = 0.9;
+
+  let apertureOpen = 0; // 0 closed -> 1 open
+  let scrollProgress = 0;
+
+  function updateAperture(amount){
+    bladeMeshes.forEach(b => {
+      b.rotation.z = b.userData.baseRot - amount * 0.55;
+      const s = 1 - amount*0.65;
+      b.scale.set(s, s, 1);
+    });
+  }
+  updateAperture(0);
+
+  window.addEventListener('scroll', () => {
+    const heroHeight = heroEl.clientHeight;
+    scrollProgress = Math.min(1, window.scrollY / heroHeight);
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    const elapsed = clock.elapsedTime;
+
+    if(introT < introDuration){
+      introT += dt;
+      const p = Math.min(1, introT / introDuration);
+      const ease = 1 - Math.pow(1-p, 3); // ease out cubic
+
+      camera.position.x = THREE.MathUtils.lerp(1.5, 0, ease);
+      camera.position.y = THREE.MathUtils.lerp(1.8, 0.6, ease);
+      camera.position.z = THREE.MathUtils.lerp(11, 7.2, ease);
+
+      cameraGroup.rotation.y = THREE.MathUtils.lerp(0.9, -0.35, ease);
+      targetRotY = cameraGroup.rotation.y;
+      currentRotY = cameraGroup.rotation.y;
+
+      apertureOpen = ease;
+      updateAperture(apertureOpen * 0.85);
+
+      shutterBtn.position.y = 1.0 - Math.sin(ease*Math.PI)*0.04;
+    } else {
+      // idle breathing rotation blended with drag control
+      currentRotY += (targetRotY - currentRotY) * 0.08;
+      currentRotX += (targetRotX - currentRotX) * 0.08;
+
+      if(!isDragging){
+        idleTimer += dt;
+        targetRotY += Math.sin(idleTimer*0.3) * 0.0003;
+      }
+
+      cameraGroup.rotation.y = currentRotY;
+      cameraGroup.rotation.x = currentRotX * 0.5;
+      cameraGroup.position.y = Math.sin(elapsed*0.6)*0.04;
+
+      // subtle continuous aperture "breathing"
+      const breathe = (Math.sin(elapsed*0.8)+1)/2 * 0.12 + 0.55;
+      updateAperture(breathe);
+
+      // shutter press pulse occasionally
+      const pulse = Math.max(0, Math.sin(elapsed*0.5)*0.5+0.5);
+    }
+
+    // scroll-driven: dolly camera in slightly + tilt as user scrolls past hero
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 7.2 - scrollProgress*1.8, 0.06);
+    cameraGroup.position.x = THREE.MathUtils.lerp(cameraGroup.position.x||0, scrollProgress*1.2, 0.06);
+    canvas.style.opacity = 1 - scrollProgress*0.9;
+
+    // drifting particles
+    particles.rotation.y += 0.0006;
+    const posAttr = particleGeo.attributes.position;
+    for(let i=0;i<particleCount;i++){
+      posAttr.array[i*3+1] += 0.0015;
+      if(posAttr.array[i*3+1] > 4.5) posAttr.array[i*3+1] = -4.5;
+    }
+    posAttr.needsUpdate = true;
+
+    // light flicker for realism
+    spot.intensity = 1.1 + Math.sin(elapsed*2)*0.08;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  /* ---------- RESIZE ---------- */
+  function onResize(){
+    width = heroEl.clientWidth; height = heroEl.clientHeight;
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+  window.addEventListener('resize', onResize);
+})();
+</script>
+</body>
+</html>
